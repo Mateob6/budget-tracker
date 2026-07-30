@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Budget Counter</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1A4B84">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Budget Counter">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root {
+  --bg: #FFFFFF;
+  --primary: #1A4B84;
+  --secondary: #77574D;
+  --card: #f0f4fa;
+  --border: #d4c9a8;
+  --green: #2A9D8F;
+  --yellow: #E9C46A;
+  --red: #E76F51;
+  --text: #1a1a1a;
+  --text-secondary: #6b7280;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100%;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ---- Login ---- */
+.login-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+}
+.login-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 48px 32px;
+  text-align: center;
+  max-width: 360px;
+  width: 100%;
+  box-shadow: 0 2px 24px rgba(26,75,132,0.08);
+}
+.login-card h1 {
+  font-family: 'Noto Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 28px;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+.login-card p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-bottom: 32px;
+}
+.google-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.1s;
+  min-height: 48px;
+  -webkit-tap-highlight-color: transparent;
+}
+.google-btn:active { transform: scale(0.97); }
+.google-btn:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.google-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.login-error {
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 16px;
+  min-height: 20px;
+}
+
+/* ---- App shell ---- */
+.app { display: none; }
+.app.active { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header h1 {
+  font-family: 'Noto Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 20px;
+  color: var(--primary);
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.header-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s;
+}
+.header-btn:active { background: var(--card); }
+
+/* Month nav */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.month-nav button {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--primary);
+  cursor: pointer;
+  padding: 4px 12px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s;
+}
+.month-nav button:active { background: rgba(26,75,132,0.1); }
+.month-nav button:disabled { opacity: 0.3; cursor: default; }
+.month-label {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--primary);
+  min-width: 140px;
+  text-align: center;
+}
+.month-label .read-only {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  background: var(--border);
+  color: var(--secondary);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* Content area */
+.content {
+  flex: 1;
+  padding: 16px;
+  padding-bottom: calc(16px + var(--safe-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Category cards */
+.cat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: transform 0.1s;
+}
+.cat-card.pulse {
+  animation: cardPulse 0.3s ease;
+}
+@keyframes cardPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.015); }
+  100% { transform: scale(1); }
+}
+.cat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.cat-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cat-icon { font-size: 32px; line-height: 1; }
+.cat-name { font-weight: 600; font-size: 15px; }
+.cat-count {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cat-count .limit { font-weight: 400; color: var(--text-secondary); font-size: 16px; }
+.add-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  background: var(--bg);
+  color: var(--primary);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, transform 0.1s, color 0.15s;
+  flex-shrink: 0;
+}
+.add-btn:active {
+  background: var(--primary);
+  color: white;
+  transform: scale(0.9);
+}
+.add-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.add-btn:disabled:active {
+  background: var(--bg);
+  color: var(--primary);
+  transform: none;
+}
+
+/* Progress bar */
+.progress-track {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s;
+  min-width: 0;
+}
+.progress-fill.green { background: var(--green); }
+.progress-fill.yellow { background: var(--yellow); }
+.progress-fill.red { background: var(--red); }
+
+/* Today section */
+.today-section {
+  margin-top: 20px;
+}
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+.today-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.today-pill {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.today-pill .pill-time {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.no-entries {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: calc(24px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--primary);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 200;
+  box-shadow: 0 4px 16px rgba(26,75,132,0.3);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: calc(100vw - 32px);
+}
+.toast.visible {
+  transform: translateX(-50%) translateY(0);
+}
+.toast-undo {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+  min-height: 32px;
+}
+.toast-undo:active { background: rgba(255,255,255,0.35); }
+
+/* ---- History screen ---- */
+.screen { display: none; }
+.screen.active { display: block; }
+
+.history-tabs {
+  display: flex;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+}
+.history-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 12px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.history-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.history-list {
+  padding: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.history-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.history-entry:last-child { border-bottom: none; }
+.history-icon { font-size: 24px; }
+.history-details { flex: 1; }
+.history-cat { font-weight: 500; font-size: 14px; }
+.history-time { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.history-delete {
+  background: none;
+  border: none;
+  color: var(--red);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0.6;
+}
+.history-delete:active { opacity: 1; background: #fef2f2; }
+.history-summary {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 14px;
+}
+.summary-row .s-icon { font-size: 20px; }
+.summary-row .s-name { flex: 1; margin-left: 8px; }
+.summary-row .s-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---- Settings screen ---- */
+.settings-list {
+  padding: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.settings-group {
+  margin-bottom: 24px;
+}
+.settings-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+.setting-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+.setting-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.setting-label .s-icon { font-size: 22px; }
+.limit-input {
+  width: 60px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--bg);
+  min-height: 36px;
+}
+.limit-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(26,75,132,0.15);
+}
+.settings-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 48px;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s, transform 0.1s;
+  border: none;
+}
+.settings-btn:active { transform: scale(0.98); }
+.btn-export {
+  background: var(--card);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.btn-signout {
+  background: #fef2f2;
+  color: var(--red);
+}
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.user-name { font-weight: 600; font-size: 14px; }
+.user-email { font-size: 12px; color: var(--text-secondary); }
+
+/* Spinner */
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Back button */
+.back-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.back-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: var(--primary);
+  cursor: pointer;
+  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+.back-btn:active { background: var(--card); }
+.back-title {
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--text);
+}
+
+/* Loading overlay */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  transition: opacity 0.3s;
+}
+.loading-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div style="text-align:center">
+    <div class="spinner" style="width:32px;height:32px;border-width:3px;margin:0 auto 12px"></div>
+    <div style="color:var(--text-secondary);font-size:14px">Cargando...</div>
+  </div>
+</div>
+
+<!-- Login -->
+<div class="login-screen" id="loginScreen" style="display:none">
+  <div class="login-card">
+    <h1>Budget Counter</h1>
+    <p>Control de frecuencia de gastos</p>
+    <button class="google-btn" id="googleBtn" onclick="signIn()">
+      <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Iniciar con Google
+    </button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- App -->
+<div class="app" id="app">
+
+  <!-- Main screen -->
+  <div class="screen active" id="mainScreen">
+    <div class="header">
+      <div class="header-left">
+        <h1>Budget Counter</h1>
+      </div>
+      <div class="header-right">
+        <button class="header-btn" onclick="showScreen('history')" title="Historial">&#128203;</button>
+        <button class="header-btn" onclick="showScreen('settings')" title="Ajustes">&#9881;&#65039;</button>
+      </div>
+    </div>
+    <div class="month-nav">
+      <button onclick="changeMonth(-1)">&#9664;</button>
+      <span class="month-label" id="monthLabel"></span>
+      <button onclick="changeMonth(1)" id="nextBtn">&#9654;</button>
+    </div>
+    <div class="content">
+      <div id="catCards"></div>
+      <div class="today-section" id="todaySection"></div>
+    </div>
+  </div>
+
+  <!-- History screen -->
+  <div class="screen" id="historyScreen">
+    <div class="back-row">
+      <button class="back-btn" onclick="showScreen('main')">&#8592;</button>
+      <span class="back-title">Historial</span>
+    </div>
+    <div class="history-tabs">
+      <button class="history-tab active" data-period="today" onclick="switchHistoryTab(this)">Hoy</button>
+      <button class="history-tab" data-period="week" onclick="switchHistoryTab(this)">Semana</button>
+      <button class="history-tab" data-period="month" onclick="switchHistoryTab(this)">Mes</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <!-- Settings screen -->
+  <div class="screen" id="settingsScreen">
+    <div class="back-row">
+      <button class="back-btn" onclick="showScreen('main')">&#8592;</button>
+      <span class="back-title">Ajustes</span>
+    </div>
+    <div class="settings-list" id="settingsList"></div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script>
+// ---- Firebase init ----
+firebase.initializeApp({
+  apiKey: "AIzaSyD-dTbFCte56n4kNpq_0R6Q4-Kcbc4UIQE",
+  authDomain: "cali-gastro.firebaseapp.com",
+  databaseURL: "https://cali-gastro-default-rtdb.firebaseio.com",
+  projectId: "cali-gastro",
+  storageBucket: "cali-gastro.firebasestorage.app",
+  messagingSenderId: "933093303244",
+  appId: "1:933093303244:web:aff1038c3aa5d1f7d07369"
+});
+
+const db = firebase.database();
+const auth = firebase.auth();
+const ALLOWED_EMAILS = [
+  'mateobelalcazar6@gmail.com',
+  'mateo.belalcazar6@gmail.com',
+  'mateo.belalcazar@correounivalle.edu.co',
+  'isabelacastroocoro@gmail.com'
+];
+
+const DEFAULT_CATS = [
+  { id: 'restaurante', name: 'Restaurante', icon: '\u{1F37D}️', limit: 24, order: 0 },
+  { id: 'cafe',        name: 'Café',   icon: '☕',          limit: 17, order: 1 },
+  { id: 'domicilios',  name: 'Domicilios',   icon: '\u{1F6F5}',      limit: 3,  order: 2 },
+  { id: 'ropa',        name: 'Ropa',         icon: '\u{1F455}',      limit: 2,  order: 3 },
+];
+
+const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+let currentUser = null;
+let categories = {};
+let entries = {};
+let viewMonth = getCurrentMonth();
+let lastPush = null;
+let toastTimer = null;
+let entriesRef = null;
+
+// ---- Helpers ----
+function getCurrentMonth() {
+  return new Date().toISOString().slice(0, 7);
+}
+
+function isCurrentMonth() {
+  return viewMonth === getCurrentMonth();
+}
+
+function formatMonthLabel(ym) {
+  const [y, m] = ym.split('-');
+  return MONTH_NAMES[parseInt(m) - 1] + ' ' + y;
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.getDate() + '/' + (d.getMonth() + 1).toString().padStart(2, '0');
+}
+
+function formatDayName(ts) {
+  const d = new Date(ts);
+  const days = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  return days[d.getDay()];
+}
+
+function progressColor(pct) {
+  if (pct >= 100) return 'red';
+  if (pct >= 75) return 'yellow';
+  return 'green';
+}
+
+function catById(id) {
+  return categories[id] || DEFAULT_CATS.find(c => c.id === id) || { name: id, icon: '❓', limit: 10 };
+}
+
+function sortedCats() {
+  return Object.entries(categories).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+}
+
+function entriesArray() {
+  return Object.entries(entries).filter(([_, val]) => val && val.cat && val.ts).map(([key, val]) => ({ key, ...val })).sort((a, b) => a.ts - b.ts);
+}
+
+function countByCat(arr) {
+  const counts = {};
+  arr.forEach(e => { counts[e.cat] = (counts[e.cat] || 0) + 1; });
+  return counts;
+}
+
+// ---- Auth ----
+function signIn() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  document.getElementById('loginError').textContent = '';
+  auth.signInWithPopup(provider).catch(err => {
+    if (err.code === 'auth/popup-blocked' || err.code === 'auth/popup-closed-by-user') {
+      auth.signInWithRedirect(provider);
+    } else {
+      document.getElementById('loginError').textContent = err.message;
+    }
+  });
+}
+
+auth.onAuthStateChanged(user => {
+  document.getElementById('loadingOverlay').classList.add('hidden');
+  if (user) {
+    if (!ALLOWED_EMAILS.includes(user.email)) {
+      auth.signOut();
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('app').classList.remove('active');
+      document.getElementById('loginError').textContent = 'Correo no autorizado: ' + user.email;
+      return;
+    }
+    currentUser = user;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').classList.add('active');
+    initData();
+  } else {
+    currentUser = null;
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('app').classList.remove('active');
+  }
+});
+
+// ---- Data init ----
+function initData() {
+  db.ref('budget-counter/config').once('value').then(snap => {
+    if (!snap.exists()) {
+      const seed = {};
+      DEFAULT_CATS.forEach(c => {
+        seed[c.id] = { limit: c.limit, icon: c.icon, order: c.order, name: c.name };
+      });
+      return db.ref('budget-counter/config').set(seed);
+    }
+  }).then(() => {
+    db.ref('budget-counter/config').on('value', snap => {
+      categories = snap.val() || {};
+      render();
+    });
+    listenMonth(viewMonth);
+  });
+}
+
+function listenMonth(month) {
+  if (entriesRef) entriesRef.off();
+  entriesRef = db.ref('budget-counter/entries/' + month);
+  entriesRef.on('value', snap => {
+    entries = snap.val() || {};
+    render();
+  });
+}
+
+// ---- Month nav ----
+function changeMonth(dir) {
+  const [y, m] = viewMonth.split('-').map(Number);
+  const d = new Date(y, m - 1 + dir, 1);
+  const newMonth = d.toISOString().slice(0, 7);
+  if (newMonth < '2026-01' || newMonth > '2026-12') return;
+  viewMonth = newMonth;
+  listenMonth(viewMonth);
+  render();
+}
+
+// ---- Add entry ----
+function addEntry(catId) {
+  if (!isCurrentMonth()) return;
+  const month = getCurrentMonth();
+  const now = new Date();
+  const ref = db.ref('budget-counter/entries/' + month).push({
+    cat: catId,
+    ts: Date.now(),
+    day: now.getDate()
+  });
+  lastPush = { key: ref.key, month, catId };
+
+  const cat = catById(catId);
+  const arr = entriesArray().filter(e => e.cat === catId);
+  const newCount = arr.length + 1;
+  showToast(`${cat.icon} ${cat.name} ${newCount}/${cat.limit}`, true);
+}
+
+function undoLast() {
+  if (!lastPush) return;
+  db.ref('budget-counter/entries/' + lastPush.month + '/' + lastPush.key).remove();
+  lastPush = null;
+  hideToast();
+}
+
+// ---- Delete entry ----
+function deleteEntry(key) {
+  db.ref('budget-counter/entries/' + viewMonth + '/' + key).remove();
+}
+
+// ---- Toast ----
+function showToast(msg, showUndo) {
+  const el = document.getElementById('toast');
+  el.innerHTML = `<span>${msg}</span>` + (showUndo ? `<button class="toast-undo" onclick="undoLast()">Deshacer</button>` : '');
+  el.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 4000);
+}
+
+function hideToast() {
+  document.getElementById('toast').classList.remove('visible');
+  clearTimeout(toastTimer);
+}
+
+// ---- Screen nav ----
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(name + 'Screen').classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'settings') renderSettings();
+}
+
+// ---- Render main ----
+function render() {
+  const isCurrent = isCurrentMonth();
+  const monthLabel = document.getElementById('monthLabel');
+  monthLabel.innerHTML = formatMonthLabel(viewMonth) + (isCurrent ? '' : '<span class="read-only">Solo lectura</span>');
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = viewMonth >= '2026-12';
+
+  const arr = entriesArray();
+  const counts = countByCat(arr);
+  const cats = sortedCats();
+
+  let html = '';
+  cats.forEach(([id, cat]) => {
+    const count = counts[id] || 0;
+    const limit = cat.limit || 10;
+    const pct = Math.min((count / limit) * 100, 100);
+    const color = progressColor((count / limit) * 100);
+
+    html += `
+      <div class="cat-card" id="card-${id}">
+        <div class="cat-row">
+          <div class="cat-info">
+            <span class="cat-icon">${cat.icon}</span>
+            <div>
+              <div class="cat-name">${cat.name || id}</div>
+              <div class="cat-count">${count}<span class="limit">/${limit}</span></div>
+            </div>
+          </div>
+          <button class="add-btn" onclick="addAndPulse('${id}')" ${isCurrent ? '' : 'disabled'}>+1</button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill ${color}" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('catCards').innerHTML = html;
+
+  // Today section
+  const today = new Date();
+  const todayDay = today.getDate();
+  const todayMonth = getCurrentMonth();
+  let todayHtml = '<div class="section-title">Hoy</div>';
+
+  if (viewMonth === todayMonth) {
+    const todayEntries = arr.filter(e => e.day === todayDay).sort((a, b) => b.ts - a.ts);
+    if (todayEntries.length > 0) {
+      todayHtml += '<div class="today-pills">';
+      todayEntries.forEach(e => {
+        const cat = catById(e.cat);
+        todayHtml += `<div class="today-pill"><span>${cat.icon}</span><span class="pill-time">${formatTime(e.ts)}</span></div>`;
+      });
+      todayHtml += '</div>';
+    } else {
+      todayHtml += '<div class="no-entries">Sin registros hoy</div>';
+    }
+  } else {
+    todayHtml += '<div class="no-entries">Navegando mes anterior</div>';
+  }
+  document.getElementById('todaySection').innerHTML = todayHtml;
+}
+
+function addAndPulse(catId) {
+  addEntry(catId);
+  const card = document.getElementById('card-' + catId);
+  if (card) {
+    card.classList.remove('pulse');
+    void card.offsetWidth;
+    card.classList.add('pulse');
+  }
+}
+
+// ---- Render history ----
+function renderHistory() {
+  const tab = document.querySelector('.history-tab.active');
+  const period = tab ? tab.dataset.period : 'today';
+  const arr = entriesArray();
+  const now = new Date();
+  const isCurrent = isCurrentMonth();
+
+  let filtered;
+  if (period === 'today') {
+    filtered = arr.filter(e => e.day === now.getDate() && isCurrentMonth());
+  } else if (period === 'week') {
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    filtered = arr.filter(e => e.ts >= weekAgo);
+  } else {
+    filtered = arr;
+  }
+
+  filtered.sort((a, b) => b.ts - a.ts);
+
+  const counts = countByCat(filtered);
+  let html = '';
+
+  // Summary
+  if (filtered.length > 0) {
+    html += '<div class="history-summary">';
+    sortedCats().forEach(([id, cat]) => {
+      if (counts[id]) {
+        html += `<div class="summary-row">
+          <span class="s-icon">${cat.icon}</span>
+          <span class="s-name">${cat.name || id}</span>
+          <span class="s-count">${counts[id]}</span>
+        </div>`;
+      }
+    });
+    html += `<div class="summary-row" style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;">
+      <span class="s-icon">&#128202;</span>
+      <span class="s-name" style="font-weight:600">Total</span>
+      <span class="s-count">${filtered.length}</span>
+    </div></div>`;
+  }
+
+  // List
+  if (filtered.length === 0) {
+    html += '<div class="no-entries" style="text-align:center;padding:32px 0">Sin registros en este periodo</div>';
+  } else {
+    filtered.forEach(e => {
+      const cat = catById(e.cat);
+      const deleteBtn = isCurrent ? `<button class="history-delete" onclick="deleteEntry('${e.key}')" title="Eliminar">&#10005;</button>` : '';
+      html += `<div class="history-entry">
+        <span class="history-icon">${cat.icon}</span>
+        <div class="history-details">
+          <div class="history-cat">${cat.name || e.cat}</div>
+          <div class="history-time">${formatDayName(e.ts)} ${formatDate(e.ts)} ${formatTime(e.ts)}</div>
+        </div>
+        ${deleteBtn}
+      </div>`;
+    });
+  }
+
+  document.getElementById('historyList').innerHTML = html;
+}
+
+function switchHistoryTab(btn) {
+  document.querySelectorAll('.history-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistory();
+}
+
+// ---- Render settings ----
+function renderSettings() {
+  const cats = sortedCats();
+  let html = '';
+
+  // User info
+  if (currentUser) {
+    const initial = (currentUser.displayName || currentUser.email)[0].toUpperCase();
+    const avatar = currentUser.photoURL
+      ? `<img src="${currentUser.photoURL}" alt="" referrerpolicy="no-referrer">`
+      : initial;
+    html += `<div class="settings-group">
+      <div class="settings-group-title">Cuenta</div>
+      <div class="user-info">
+        <div class="user-avatar">${avatar}</div>
+        <div>
+          <div class="user-name">${currentUser.displayName || ''}</div>
+          <div class="user-email">${currentUser.email}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Limits
+  html += '<div class="settings-group"><div class="settings-group-title">Límites mensuales</div>';
+  cats.forEach(([id, cat]) => {
+    html += `<div class="setting-item">
+      <div class="setting-label">
+        <span class="s-icon">${cat.icon}</span>
+        <span>${cat.name || id}</span>
+      </div>
+      <input type="number" class="limit-input" value="${cat.limit}" min="1" max="999"
+        onchange="updateLimit('${id}', this.value)" inputmode="numeric">
+    </div>`;
+  });
+  html += '</div>';
+
+  // Actions
+  html += '<div class="settings-group"><div class="settings-group-title">Acciones</div>';
+  html += '<button class="settings-btn btn-export" onclick="exportData()">&#128229; Exportar JSON</button>';
+  html += '<button class="settings-btn btn-signout" onclick="signOut()">Cerrar sesión</button>';
+  html += '</div>';
+
+  document.getElementById('settingsList').innerHTML = html;
+}
+
+function updateLimit(catId, val) {
+  const num = parseInt(val);
+  if (!num || num < 1) return;
+  db.ref('budget-counter/config/' + catId + '/limit').set(num);
+}
+
+function exportData() {
+  db.ref('budget-counter').once('value').then(snap => {
+    const data = snap.val();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'budget-counter-' + getCurrentMonth() + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Datos exportados', false);
+  });
+}
+
+
+// ---- Service Worker ----
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+function signOut() {
+  if (entriesRef) entriesRef.off();
+  db.ref('budget-counter/config').off();
+  auth.signOut();
+}
+</script>
+</body>
+</html>
