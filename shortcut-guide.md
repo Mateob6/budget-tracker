@@ -47,18 +47,23 @@ Funciona en Apple Watch, iPhone y con Siri ("Hey Siri, Budget +").
    - Establecer variable: `dia`
 
 3. Acción **"Obtener contenido de URL"** (Get Contents of URL):
-   - URL: 
+   - URL (sin secretos):
    ```
-   https://cali-gastro-default-rtdb.firebaseio.com/budget-counter/entries/MES.json?auth=uWdDnhkaeGiIvy6MKnCgxcrRJ4zK5alhNLBhQXUo
+   https://cali-gastro-default-rtdb.firebaseio.com/budget-counter/entries/MES.json
    ```
    (reemplazar `MES` con la variable `mes`)
-   
+
    - Método: **POST**
    - Cuerpo: **JSON**
    - Campos:
      - `cat` → variable `categoria`
      - `ts` → Acción "Fecha actual" como Unix Epoch (milisegundos)
      - `day` → variable `dia`
+     - `k` → la clave del Atajo (vive solo en el Atajo y en las reglas de Firebase; nunca en este repositorio)
+
+   Para que funcione sin secreto, las reglas de la base deben permitir **agregar** registros en
+   `budget-counter/entries/<mes>` cuando llega la clave correcta y una categoría existente.
+   No permiten leer, cambiar ni borrar nada.
 
 4. Acción **"Mostrar notificación"**:
    - Título: `Budget +`
